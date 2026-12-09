@@ -1,0 +1,17 @@
+[Unit]
+Description=Instagram group bot (@rauf)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/insta-bot
+ExecStart=/opt/insta-bot/.venv/bin/python /opt/insta-bot/bot.py
+EnvironmentFile=/opt/insta-bot/.env
+Restart=always
+RestartSec=10
+StandardOutput=append:/var/log/insta-bot.log
+StandardError=append:/var/log/insta-bot.log
+
+[Install]
+WantedBy=multi-user.target

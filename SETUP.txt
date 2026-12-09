@@ -1,0 +1,31 @@
+INSTA BOT - 5 MINUTE SETUP
+==========================
+
+1) .env pehle se bhara hua hai:
+   IG_SESSION_ID = set (verified)
+   ADMIN_USERNAMES = not._.ur._.rauf_
+   AI_API_KEY = set (Gemini, model gemini-3.5-flash-lite)
+   Note: panel/python 3.12 use karo (3.13+ par instagrapi install nahi hota)
+
+2) Docker ho to:
+   docker compose up -d --build
+   docker compose logs -f
+
+   Docker na ho to:
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements.txt
+   .venv/bin/python bot.py --check
+   .venv/bin/python bot.py
+
+3) Bot band karne ke liye: Ctrl+C (ya docker compose down)
+
+4) Commands: Instagram me .help bhejo
+   109 commands hain — .help Fun / .help Media / .help Tools wagaira se category dekho.
+
+5) Test (optional, offline):
+   python3 tests/test_commands.py
+
+6) Media download ke liye yt-dlp chahiye (requirements me hai):
+   .ig <link>  .story <user>  .pfp <user>  .play <song>
+
+Dhyan: sessionid password jaisa hai. Kisi ko mat do.

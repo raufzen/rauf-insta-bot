@@ -1,0 +1,15 @@
+# secrets / runtime
+.env
+.env.*
+!.env.example
+session.json
+state.db
+data/
+tmp/
+*.log
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/

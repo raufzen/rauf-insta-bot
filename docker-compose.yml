@@ -1,0 +1,17 @@
+services:
+  insta-bot:
+    build: .
+    container_name: insta-bot
+    restart: always
+    env_file: .env
+    environment:
+      - STATE_PATH=/app/data/state.db
+      - SESSION_FILE=/app/data/session.json
+      - TEMP_DIR=/app/data/tmp
+    volumes:
+      - ./data:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
