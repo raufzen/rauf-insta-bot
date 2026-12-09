@@ -57,6 +57,8 @@ class Config:
     # What to handle
     handle_groups: bool = True
     handle_dms: bool = True
+    # DMs from these usernames are never auto-replied (comma separated)
+    dm_ignore: list[str] = field(default_factory=list)
     enable_welcome: bool = True
     enable_bye: bool = True
     enable_rules: bool = True
@@ -107,6 +109,7 @@ def load() -> Config:
         max_messages_per_poll=_int("MAX_MESSAGES_PER_POLL", 6),
         handle_groups=_bool("HANDLE_GROUPS", True),
         handle_dms=_bool("HANDLE_DMS", True),
+        dm_ignore=_list("DM_IGNORE"),
         enable_welcome=_bool("ENABLE_WELCOME", True),
         enable_bye=_bool("ENABLE_BYE", True),
         enable_rules=_bool("ENABLE_RULES", True),

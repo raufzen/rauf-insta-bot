@@ -250,6 +250,13 @@ class Bot:
 
         ctx = self.make_ctx(thread, tid, is_group, m, text)
 
+        # DM ignore list: in logon se koi auto-reply nahi
+        if not is_group and self.cfg.dm_ignore:
+            uname = ctx.username.lower().lstrip("@")
+            if uname in self.cfg.dm_ignore or ctx.user_id in self.cfg.dm_ignore:
+                log.info("DM ignore -> @%s", ctx.username)
+                return False
+
         if self.cfg.auto_read:
             try:
                 self.cl.direct_seen(tid, str(getattr(m, "id", "")))
