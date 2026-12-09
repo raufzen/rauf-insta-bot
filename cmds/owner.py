@@ -53,6 +53,42 @@ def cmd_broadcast(ctx: Context):
     return f"📢 Broadcast: {sent} groups me bheja, {failed} fail."
 
 
+@register("dm", "Owner", "DM auto-reply on/off + ignore list", usage=".dm on|off|status | .dm ignore @user | .dm unignore @user | .dm ignored", admin_only=True)
+def cmd_dm(ctx: Context):
+    parts = (ctx.arg or "").split()
+    if not parts:
+        state = "on" if ctx.bot.dm_enabled() else "off"
+        return (
+            f"📩 DM auto-reply: {state}\n"
+            ".dm off — sab DM replies band\n"
+            ".dm ignore @user — ek user ko chhodo\n"
+            ".dm ignored — ignore list"
+        )
+    sub = parts[0].lower()
+    if sub in ("on", "off"):
+        ctx.store.set("settings", "dm_enabled", sub)
+        if sub == "off":
+            return "🔕 DM auto-reply off. Ab kisi ko DM reply nahi jayega (owner ke commands chalenge)."
+        return "🔔 DM auto-reply on."
+    if sub == "status":
+        ign = sorted(k for k, _v in ctx.store.items("dmignore"))
+        state = "on" if ctx.bot.dm_enabled() else "off"
+        return f"📩 DM auto-reply: {state}\n🙈 Ignored: {', '.join('@' + x for x in ign) or 'koi nahi'}"
+    if sub in ("ignore", "unignore"):
+        if len(parts) < 2:
+            return f"Usage: .dm {sub} @user"
+        user = parts[1].lstrip("@").lower()
+        if sub == "ignore":
+            ctx.store.set("dmignore", user, "1")
+            return f"🙈 @{user} ignore list me. Inhe DM reply nahi jayega."
+        ctx.store.delete("dmignore", user)
+        return f"👀 @{user} ignore list se nikal diya."
+    if sub == "ignored":
+        ign = sorted(k for k, _v in ctx.store.items("dmignore"))
+        return "🙈 Ignored: " + (", ".join("@" + x for x in ign) if ign else "koi nahi")
+    return "Usage: .dm on|off|status | .dm ignore @user | .dm unignore @user | .dm ignored"
+
+
 @register("limits", "Owner", "aaj ki limits dekho", aliases=["limit"])
 def cmd_limits(ctx: Context):
     snap = ctx.bot.limits.snapshot()

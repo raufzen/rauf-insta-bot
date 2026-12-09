@@ -230,6 +230,22 @@ def main() -> int:
     r = run_text(bot, ".limits")
     ok &= expect("limits", r and "dms" in r[0], str(r))
 
+    # DM controls
+    r = run_text(bot, ".dm off")
+    ok &= expect("dm off", r and "off" in r[0].lower(), str(r))
+    r = run_text(bot, "hello bot", uid="999", name="stranger", is_group=False)
+    ok &= expect("dm off blocks reply", not r, str(r))
+    r = run_text(bot, ".dm ignore @stranger")
+    ok &= expect("dm ignore", r and "stranger" in r[0], str(r))
+    r = run_text(bot, ".dm on")
+    ok &= expect("dm on", r and "on" in r[0].lower(), str(r))
+    r = run_text(bot, "hello bot", uid="999", name="stranger", is_group=False)
+    ok &= expect("ignored user still blocked", not r, str(r))
+    r = run_text(bot, "hello bot", uid="998", name="newguy", is_group=False)
+    ok &= expect("other DM gets reply", r and len(r) >= 1, str(r))
+    r = run_text(bot, ".dm unignore @stranger")
+    ok &= expect("dm unignore", r and "stranger" in r[0], str(r))
+
     # command rate limit (6 per 10s)
     bot._cmd_times.clear()
     bot._spam_warned.clear()

@@ -250,11 +250,13 @@ class Bot:
 
         ctx = self.make_ctx(thread, tid, is_group, m, text)
 
-        # DM ignore list: in logon se koi auto-reply nahi
-        if not is_group and self.cfg.dm_ignore:
-            uname = ctx.username.lower().lstrip("@")
-            if uname in self.cfg.dm_ignore or ctx.user_id in self.cfg.dm_ignore:
+        # DM controls: ignore list + global on/off (owner commands DM me bhi chalte hain)
+        if not is_group:
+            if self.dm_ignored(ctx):
                 log.info("DM ignore -> @%s", ctx.username)
+                return False
+            if not self.dm_enabled() and not ctx.is_admin:
+                log.info("DM auto-reply off -> skip @%s", ctx.username)
                 return False
 
         if self.cfg.auto_read:
@@ -588,6 +590,23 @@ class Bot:
                 continue
             out.append({"me": bool(getattr(m, "is_sent_by_viewer", False)), "text": text})
         return out
+
+    # ---- DM controls -------------------------------------------------
+    def dm_enabled(self) -> bool:
+        try:
+            return (self.store.get("settings", "dm_enabled", "on") or "on").lower() != "off"
+        except Exception:
+            return True
+
+    def dm_ignored(self, ctx) -> bool:
+        uname = (ctx.username or "").lower().lstrip("@")
+        if uname and uname in self.cfg.dm_ignore:
+            return True
+        if str(ctx.user_id) in self.cfg.dm_ignore:
+            return True
+        if uname and self.store.get("dmignore", uname, None) is not None:
+            return True
+        return False
 
     def is_mine(self, m) -> bool:
         if getattr(m, "is_sent_by_viewer", None) is True:
